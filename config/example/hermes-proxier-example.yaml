@@ -1,0 +1,8 @@
+apiVersion: my-operator.io/v1alpha1
+kind: WebsiteCache
+metadata:
+  name: example-com-cache
+spec:
+  targetWebsite: "https://example.com"
+  replicas: 2
+  cacheDuration: "1h"

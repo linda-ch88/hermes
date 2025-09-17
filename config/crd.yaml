@@ -1,0 +1,58 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+
+metadata:
+  name: websitecaches.my-operator.io
+
+spec:
+  group: my-operator.io
+  scope: Mamespaced
+  names:
+    kind: WebsiteCache
+    plural: websitecaches
+    singular: websitecache
+    shortNames: 
+      - wcache
+  versions: 
+    name: v1alpha1
+    served: true
+    storage: true
+    subresources:
+      status: {}
+    additionalPrinterColums:
+      - name: Target
+        type: string
+        jsonPath: .spec.targetWebsite
+
+    schema:
+      openAPIV3Schema:
+        type: object
+        description: WebSiteCache defines an Nginx caching proxy for a target website
+        properties:
+          spec:
+            type: object
+            required: ["targetWebsite"]
+            properties:
+              targetWebsite:
+                type: string
+                description: Upstream website URL
+                pattern: '^https?://.+$'
+              replicas:
+                type: integer
+                description: Number of proxy replicas
+                minimum: 1
+                default: 1
+              cacheDuration:
+                type: string
+                description: Cache TTL duration e.g. "10m", "1h"
+                default: "10m"
+                pattern: '^([0-9]+(ns|us|ms|µs|s|m|h))+$'
+
+          status:
+            type: object
+            properties:
+              cacheServiceURL:
+                type: string
+              readyReplicas:
+                type: integer
+
